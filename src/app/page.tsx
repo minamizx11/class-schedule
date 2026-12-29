@@ -7,19 +7,21 @@ import {
   CalendarPlus,
   CheckCircle2,
   Download,
+  MoreHorizontal,
   Plus,
   RotateCcw,
   ShieldAlert,
+  Sparkles,
   Upload,
 } from "lucide-react";
 import { AttendanceView } from "@/components/AttendanceView";
 import { BottomNav, type AppTab } from "@/components/BottomNav";
-import { WallpaperView } from "@/components/WallpaperView";
 import { SubjectCard } from "@/components/SubjectCard";
 import {
   SubjectFormModal,
   type SubjectFormValues,
 } from "@/components/SubjectFormModal";
+import { WallpaperView } from "@/components/WallpaperView";
 import { useScheduleData } from "@/hooks/useScheduleData";
 import { calculateAttendance } from "@/lib/attendance";
 import { DAY_LABELS, type DayOfWeek, type Subject } from "@/types/schedule";
@@ -58,10 +60,13 @@ export default function HomePage() {
   const [activeTab, setActiveTab] = useState<AppTab>("subjects");
   const [selectedDay, setSelectedDay] = useState<DayFilter>("all");
   const [modal, setModal] = useState<ModalState>({ open: false });
+  const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const modalCounterRef = useRef(0);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -82,6 +87,24 @@ export default function HomePage() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
+
   const overview = useMemo(() => {
     let warning = 0;
     let danger = 0;
@@ -91,6 +114,14 @@ export default function HomePage() {
       else if (status === "danger") danger += 1;
     }
     return { total: subjects.length, warning, danger };
+  }, [subjects]);
+
+  const daysWithSubjects = useMemo(() => {
+    const set = new Set<DayOfWeek>();
+    for (const subject of subjects) {
+      set.add(subject.dayOfWeek);
+    }
+    return set;
   }, [subjects]);
 
   const filteredAndSortedSubjects = useMemo(() => {
@@ -145,12 +176,14 @@ export default function HomePage() {
   };
 
   const handleResetSample = () => {
+    setMenuOpen(false);
     resetToSampleData();
     setSelectedDay("all");
     showToast("รีเซ็ตกลับเป็นข้อมูลตัวอย่างแล้ว");
   };
 
   const handleExportJson = () => {
+    setMenuOpen(false);
     try {
       const payload = {
         version: 1,
@@ -226,20 +259,28 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-28 md:pb-24">
-      <main className="mx-auto w-full max-w-2xl px-4 py-5">
-        {/* Header */}
-        <header className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-          <div className="flex items-start justify-between gap-3">
+    <div className="min-h-screen pb-32">
+      <main className="mx-auto w-full max-w-2xl px-4 pt-5 sm:pt-7">
+        {/* Header & Bento Overview */}
+        <header className="mb-6">
+          <div className="flex items-start justify-between gap-3 px-0.5">
             <div className="min-w-0">
-              <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-600/10">
+                  <Sparkles className="h-3 w-3" />
+                  เกณฑ์เข้าเรียน 80%
+                </span>
+                <span className="text-[11px] font-medium text-slate-400">
+                  เก็บข้อมูลในเครื่อง
+                </span>
+              </div>
+              <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
                 ตารางเรียน &amp; โควตาขาดเรียน
               </h1>
-              <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
-                เกณฑ์เข้าเรียน 80% · เก็บข้อมูลในเครื่องอัตโนมัติ
-              </p>
             </div>
-            <div className="flex shrink-0 items-center gap-1.5">
+
+            {/* Data Menu Dropdown */}
+            <div ref={menuRef} className="relative shrink-0">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -249,64 +290,101 @@ export default function HomePage() {
               />
               <button
                 type="button"
-                onClick={handleExportJson}
-                title="สำรองข้อมูลเป็น JSON"
-                aria-label="สำรองข้อมูลเป็น JSON"
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                aria-label="จัดการข้อมูล"
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/80 bg-white/90 text-slate-600 shadow-xs backdrop-blur-sm transition hover:bg-white hover:text-slate-900 active:scale-95"
               >
-                <Download className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">สำรอง</span>
+                <MoreHorizontal className="h-5 w-5" />
               </button>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                title="กู้คืนข้อมูลจาก JSON"
-                aria-label="กู้คืนข้อมูลจาก JSON"
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95"
-              >
-                <Upload className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">กู้คืน</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleResetSample}
-                title="รีเซ็ตข้อมูลตัวอย่าง"
-                aria-label="รีเซ็ตข้อมูลตัวอย่าง"
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-              </button>
+
+              {menuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-52 origin-top-right overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.16)] backdrop-blur-xl z-30"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleExportJson}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+                  >
+                    <Download className="h-4 w-4 text-slate-400" />
+                    สำรองข้อมูล (.json)
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      fileInputRef.current?.click();
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+                  >
+                    <Upload className="h-4 w-4 text-slate-400" />
+                    กู้คืนข้อมูล (.json)
+                  </button>
+                  <div className="my-1 border-t border-slate-100" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleResetSample}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-rose-600 transition hover:bg-rose-50"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    รีเซ็ตข้อมูลตัวอย่าง
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Summary Cards */}
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            <div className="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5">
-              <div className="flex items-center gap-1 text-[11px] text-slate-500">
-                <BookOpen className="h-3.5 w-3.5 text-slate-400" />
-                ทั้งหมด
+          {/* Bento Grid Summary Cards */}
+          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3">
+            <div className="rounded-2xl border border-slate-200/70 bg-white p-3.5 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.05)]">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-slate-500">
+                  ทั้งหมด
+                </span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+                  <BookOpen className="h-3.5 w-3.5" />
+                </span>
               </div>
-              <p className="mt-0.5 text-xl font-bold text-slate-900">
-                {isHydrated ? overview.total : "-"}
+              <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+                {isHydrated ? overview.total : "–"}
               </p>
+              <p className="mt-0.5 text-[10px] text-slate-400">รายวิชา</p>
             </div>
-            <div className="rounded-xl border border-amber-100 bg-amber-50/70 px-3 py-2.5">
-              <div className="flex items-center gap-1 text-[11px] text-amber-700">
-                <AlertTriangle className="h-3.5 w-3.5" />
-                ต้องระวัง
+
+            <div className="rounded-2xl border border-amber-200/60 bg-gradient-to-br from-amber-50/90 to-white p-3.5 shadow-[0_2px_10px_-3px_rgba(245,158,11,0.08)]">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-amber-800/80">
+                  ต้องระวัง
+                </span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-100/90 text-amber-700">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                </span>
               </div>
-              <p className="mt-0.5 text-xl font-bold text-amber-700">
-                {isHydrated ? overview.warning : "-"}
+              <p className="mt-2 text-2xl font-bold tracking-tight text-amber-700">
+                {isHydrated ? overview.warning : "–"}
               </p>
+              <p className="mt-0.5 text-[10px] text-amber-700/70">ใกล้เต็มโควตา</p>
             </div>
-            <div className="rounded-xl border border-rose-100 bg-rose-50/70 px-3 py-2.5">
-              <div className="flex items-center gap-1 text-[11px] text-rose-700">
-                <ShieldAlert className="h-3.5 w-3.5" />
-                หมดสิทธิ์สอบ
+
+            <div className="rounded-2xl border border-rose-200/60 bg-gradient-to-br from-rose-50/90 to-white p-3.5 shadow-[0_2px_10px_-3px_rgba(244,63,94,0.08)]">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-rose-800/80">
+                  หมดสิทธิ์สอบ
+                </span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-rose-100/90 text-rose-600">
+                  <ShieldAlert className="h-3.5 w-3.5" />
+                </span>
               </div>
-              <p className="mt-0.5 text-xl font-bold text-rose-700">
-                {isHydrated ? overview.danger : "-"}
+              <p className="mt-2 text-2xl font-bold tracking-tight text-rose-600">
+                {isHydrated ? overview.danger : "–"}
               </p>
+              <p className="mt-0.5 text-[10px] text-rose-600/70">เสี่ยงติด มส.</p>
             </div>
           </div>
         </header>
@@ -314,43 +392,54 @@ export default function HomePage() {
         {/* Tab: รายวิชา */}
         {activeTab === "subjects" && (
           <section aria-label="จัดการรายวิชา">
-            {/* Day Filter Bar */}
-            <div className="mb-3 -mx-4 overflow-x-auto px-4 pb-1">
-              <div className="flex w-max gap-1.5">
+            {/* Horizontal Day Filter Pills */}
+            <div className="no-scrollbar -mx-4 mb-4 overflow-x-auto px-4 pb-1">
+              <div className="flex w-max items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setSelectedDay("all")}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
+                  className={`flex flex-col items-center rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 active:scale-95 ${
                     selectedDay === "all"
-                      ? "bg-slate-900 text-white shadow-xs"
-                      : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                      ? "bg-slate-900 text-white shadow-sm"
+                      : "border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50"
                   }`}
                 >
-                  ทั้งหมด
+                  <span>ทั้งหมด</span>
                 </button>
                 {DAY_ORDER.map((day) => {
                   const isSelected = selectedDay === day;
+                  const hasClass = isHydrated && daysWithSubjects.has(day);
                   return (
                     <button
                       key={day}
                       type="button"
                       onClick={() => setSelectedDay(day)}
-                      className={`rounded-full px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${
+                      className={`relative flex min-w-[44px] flex-col items-center justify-center rounded-full px-3.5 py-2 text-xs font-semibold transition-all duration-200 active:scale-95 ${
                         isSelected
-                          ? "bg-slate-900 text-white shadow-xs"
-                          : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                          ? "bg-slate-900 text-white shadow-sm"
+                          : "border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50"
                       }`}
                     >
-                      {DAY_LABELS[day].short}
+                      <span>{DAY_LABELS[day].short}</span>
+                      <span
+                        aria-hidden="true"
+                        className={`mt-0.5 h-1 w-1 rounded-full transition-opacity ${
+                          hasClass
+                            ? isSelected
+                              ? "bg-indigo-300 opacity-100"
+                              : "bg-indigo-500 opacity-100"
+                            : "opacity-0"
+                        }`}
+                      />
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Section Header + Add Button */}
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-slate-700">
+            {/* Section Title + Add Button */}
+            <div className="mb-3.5 flex items-center justify-between gap-2 px-0.5">
+              <h2 className="text-sm font-bold text-slate-800">
                 {selectedDay === "all"
                   ? `รายวิชาทั้งหมด (${isHydrated ? filteredAndSortedSubjects.length : 0})`
                   : `${DAY_LABELS[selectedDay].full} (${isHydrated ? filteredAndSortedSubjects.length : 0} วิชา)`}
@@ -358,7 +447,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={openAddModal}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-slate-800 active:scale-95"
+                className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-[0_6px_16px_-4px_rgba(15,23,42,0.35)] transition-all hover:bg-slate-800 active:scale-[0.97]"
               >
                 <Plus className="h-4 w-4" />
                 เพิ่มรายวิชา
@@ -371,29 +460,29 @@ export default function HomePage() {
                 {[1, 2, 3].map((n) => (
                   <div
                     key={n}
-                    className="h-36 animate-pulse rounded-2xl border border-slate-200 bg-white"
+                    className="h-36 animate-pulse rounded-2xl border border-slate-200/70 bg-white"
                   />
                 ))}
               </div>
             ) : filteredAndSortedSubjects.length === 0 ? (
-              <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+              <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300/80 bg-white/80 px-6 py-11 text-center shadow-xs">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
                   <CalendarPlus className="h-6 w-6" />
                 </div>
-                <p className="mt-3 text-sm font-semibold text-slate-800">
+                <p className="mt-3.5 text-sm font-bold text-slate-800">
                   {selectedDay === "all"
                     ? "ยังไม่มีรายวิชาในตารางเรียน"
                     : `ไม่มีเรียนใน${DAY_LABELS[selectedDay].full}`}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-500">
                   {selectedDay === "all"
-                    ? "เพิ่มรายวิชาแรกของคุณเพื่อเริ่มนับโควตาขาดเรียน"
+                    ? "เพิ่มรายวิชาแรกของคุณเพื่อเริ่มนับโควตาขาดเรียนและสร้าง Wallpaper"
                     : "พักผ่อนได้เลย หรือกดปุ่มด้านล่างเพื่อเพิ่มวิชาในวันนี้"}
                 </p>
                 <button
                   type="button"
                   onClick={openAddModal}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 active:scale-95"
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.97]"
                 >
                   <Plus className="h-4 w-4" />
                   เพิ่มรายวิชา
@@ -436,7 +525,7 @@ export default function HomePage() {
         )}
       </main>
 
-      {/* Bottom Navigation */}
+      {/* Floating Pill Bottom Navigation */}
       <BottomNav activeTab={activeTab} onChange={setActiveTab} />
 
       {/* Subject Add/Edit Modal */}
@@ -456,9 +545,9 @@ export default function HomePage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 md:bottom-24 pointer-events-none"
+          className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center px-4"
         >
-          <div className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">
+          <div className="inline-flex items-center gap-2 rounded-full bg-slate-900/95 px-4 py-2.5 text-xs font-medium text-white shadow-xl backdrop-blur-md">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
             <span>{toast}</span>
           </div>

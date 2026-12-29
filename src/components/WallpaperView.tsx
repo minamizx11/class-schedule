@@ -195,7 +195,7 @@ export function WallpaperView({
       </div>
 
       {/* Live Preview Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+      <div className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.03)] sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
             <Smartphone className="h-4 w-4 text-slate-500" />
@@ -272,7 +272,7 @@ export function WallpaperView({
             type="button"
             disabled={isExporting}
             onClick={handleDownloadClick}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-[0_6px_16px_-4px_rgba(15,23,42,0.35)] transition hover:bg-slate-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
           >
             {isExporting ? (
               <>
@@ -292,7 +292,7 @@ export function WallpaperView({
               type="button"
               disabled={isExporting}
               onClick={handleShareClick}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-slate-200/80 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Share2 className="h-4 w-4 text-slate-600" />
               แชร์ / บันทึกเข้าคลังภาพ
@@ -302,7 +302,7 @@ export function WallpaperView({
       </div>
 
       {/* Customization Panel */}
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+      <div className="space-y-4 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.03)] sm:p-5">
         <h2 className="text-sm font-bold text-slate-900">ปรับแต่ง Wallpaper</h2>
 
         {/* Themes */}

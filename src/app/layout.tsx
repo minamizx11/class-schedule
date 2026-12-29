@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0f172a",
+  themeColor: "#f6f7fb",
 };
 
 export default function RootLayout({
@@ -52,7 +52,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="th" className={`${anuphan.variable} h-full antialiased`}>
-      <body className="min-h-full bg-slate-50 font-sans text-slate-900">
+      <body className="min-h-full font-sans text-slate-900 selection:bg-slate-900 selection:text-white">
         {children}
       </body>
     </html>
