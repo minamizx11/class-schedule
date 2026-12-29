@@ -73,7 +73,7 @@ export function SubjectCard({ subject, onEdit, onDelete }: SubjectCardProps) {
 
   return (
     <>
-      <article className="group rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.03)] transition-all duration-200 hover:shadow-[0_6px_20px_-4px_rgba(15,23,42,0.09)]">
+      <article className="group rounded-2xl bg-white p-4 shadow-[0_4px_20px_-4px_rgba(79,70,229,0.08)] ring-1 ring-indigo-950/[0.04] transition-all duration-200 hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.13)] active:scale-[0.99]">
         <div className="flex gap-3.5">
           {/* แถบสีมนด้านซ้าย */}
           <div
@@ -125,7 +125,7 @@ export function SubjectCard({ subject, onEdit, onDelete }: SubjectCardProps) {
                   type="button"
                   onClick={() => onEdit(subject)}
                   aria-label={`แก้ไขวิชา ${subject.name}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-50 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 active:scale-90"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-50/70 text-indigo-600 transition hover:bg-indigo-100 active:scale-90"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
@@ -163,7 +163,7 @@ export function SubjectCard({ subject, onEdit, onDelete }: SubjectCardProps) {
             </div>
 
             {/* Mini Progress Bar + Quota Footer */}
-            <div className="mt-3.5 rounded-xl bg-slate-50/80 px-3 py-2.5">
+            <div className="mt-3.5 rounded-xl bg-[#F5F6FB] px-3 py-2.5">
               <div className="flex items-center justify-between gap-2 text-[11px]">
                 <span className="text-slate-500">
                   เกณฑ์ {subject.minAttendancePercent}% · {subject.totalSessions}{" "}

@@ -116,7 +116,7 @@ export function AttendanceCard({
         : `ขาดได้อีก ${summary.remainingQuota} ครั้ง (ใช้ไป ${summary.effectiveAbsences}/${summary.maxAbsences})`;
 
   return (
-    <article className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.03)] transition-all duration-200 hover:shadow-[0_6px_20px_-4px_rgba(15,23,42,0.09)]">
+    <article className="rounded-2xl bg-white p-4 shadow-[0_4px_20px_-4px_rgba(79,70,229,0.08)] ring-1 ring-indigo-950/[0.04] transition-all duration-200 hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.13)]">
       <div className="flex gap-3.5">
         {/* แถบสีมนด้านซ้าย */}
         <div
@@ -197,7 +197,7 @@ export function AttendanceCard({
           </div>
 
           {/* Summary Breakdown + Rule */}
-          <div className="mt-3 rounded-xl bg-slate-50/80 px-3 py-2.5">
+          <div className="mt-3 rounded-xl bg-[#F5F6FB] px-3 py-2.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-700">
               <span>
                 ขาด <strong className="text-rose-600">{summary.absentCount}</strong>
@@ -253,9 +253,9 @@ export function AttendanceCard({
           <button
             type="button"
             onClick={() => onOpenLogModal(subject)}
-            className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.98]"
+            className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50/50 px-3 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-50 active:scale-[0.98]"
           >
-            <CalendarPlus className="h-3.5 w-3.5 text-slate-500" />
+            <CalendarPlus className="h-3.5 w-3.5 text-indigo-500" />
             บันทึกย้อนหลัง / ใส่เหตุผล
           </button>
 

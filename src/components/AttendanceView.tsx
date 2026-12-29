@@ -178,7 +178,7 @@ export function AttendanceView({
         <button
           type="button"
           onClick={onGoToSubjects}
-          className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800 active:scale-95"
+          className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700 active:scale-[0.97]"
         >
           <BookOpen className="h-4 w-4" />
           ไปที่แท็บรายวิชา
@@ -283,10 +283,10 @@ export function AttendanceView({
         <button
           type="button"
           onClick={() => setFilter("all")}
-          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
+          className={`rounded-full px-4 py-2 text-xs font-semibold transition-all active:scale-[0.96] ${
             filter === "all"
-              ? "bg-slate-900 text-white shadow-xs"
-              : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+              ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+              : "bg-white text-slate-600 shadow-[0_2px_10px_-3px_rgba(79,70,229,0.08)] hover:bg-indigo-50/70 hover:text-indigo-700"
           }`}
         >
           ทั้งหมด ({evaluated.length})
@@ -294,10 +294,10 @@ export function AttendanceView({
         <button
           type="button"
           onClick={() => setFilter("risk")}
-          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
+          className={`rounded-full px-4 py-2 text-xs font-semibold transition-all active:scale-[0.96] ${
             filter === "risk"
-              ? "bg-slate-900 text-white shadow-xs"
-              : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+              ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+              : "bg-white text-slate-600 shadow-[0_2px_10px_-3px_rgba(79,70,229,0.08)] hover:bg-indigo-50/70 hover:text-indigo-700"
           }`}
         >
           ต้องระวัง &amp; เสี่ยง ({counts.warning + counts.danger})
@@ -305,10 +305,10 @@ export function AttendanceView({
         <button
           type="button"
           onClick={() => setFilter("safe")}
-          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
+          className={`rounded-full px-4 py-2 text-xs font-semibold transition-all active:scale-[0.96] ${
             filter === "safe"
-              ? "bg-slate-900 text-white shadow-xs"
-              : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+              ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+              : "bg-white text-slate-600 shadow-[0_2px_10px_-3px_rgba(79,70,229,0.08)] hover:bg-indigo-50/70 hover:text-indigo-700"
           }`}
         >
           ปลอดภัย ({counts.safe})
